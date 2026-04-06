@@ -1,5 +1,7 @@
 import config from '../config.js';
 
+let authToken = typeof window !== 'undefined' ? window.localStorage.getItem('restaurant-app-token') : null;
+
 /**
  * API Utility Functions
  * 
@@ -17,6 +19,68 @@ function buildApiUrl(endpoint) {
   return `${baseUrl}/${path}`;
 }
 
+function buildHeaders(options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  if (authToken && !headers.Authorization) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  return headers;
+}
+
+function buildRequestOptions(options = {}) {
+  return {
+    credentials: 'include',
+    ...options,
+  };
+}
+
+function getTimeoutMs(options = {}) {
+  return typeof options.timeoutMs === 'number' ? options.timeoutMs : 5000;
+}
+
+async function fetchWithTimeout(url, requestOptions = {}, timeoutMs = 5000) {
+  const controller = new AbortController();
+  let timeoutId;
+
+  try {
+    return await Promise.race([
+      fetch(url, {
+        ...requestOptions,
+        signal: controller.signal,
+      }),
+      new Promise((_, reject) => {
+        timeoutId = globalThis.setTimeout(() => {
+          controller.abort();
+          const error = new Error(`Request timed out after ${timeoutMs}ms`);
+          error.name = 'TimeoutError';
+          reject(error);
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timeoutId) {
+      globalThis.clearTimeout(timeoutId);
+    }
+  }
+}
+
+export function setAuthToken(token) {
+  authToken = token || null;
+
+  if (typeof window !== 'undefined') {
+    if (authToken) {
+      window.localStorage.setItem('restaurant-app-token', authToken);
+    } else {
+      window.localStorage.removeItem('restaurant-app-token');
+    }
+  }
+}
+
 /**
  * Make a GET request to the API
  * @param {string} endpoint - API endpoint (e.g., '/articles')
@@ -25,14 +89,11 @@ function buildApiUrl(endpoint) {
  */
 export async function get(endpoint, options = {}) {
   const url = buildApiUrl(endpoint);
-  return fetch(url, {
+  return fetchWithTimeout(url, {
+    ...buildRequestOptions(options),
     method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-    ...options,
-  });
+    headers: buildHeaders(options),
+  }, getTimeoutMs(options));
 }
 
 /**
@@ -44,15 +105,12 @@ export async function get(endpoint, options = {}) {
  */
 export async function post(endpoint, data, options = {}) {
   const url = buildApiUrl(endpoint);
-  return fetch(url, {
+  return fetchWithTimeout(url, {
+    ...buildRequestOptions(options),
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
+    headers: buildHeaders(options),
     body: JSON.stringify(data),
-    ...options,
-  });
+  }, getTimeoutMs(options));
 }
 
 /**
@@ -64,15 +122,12 @@ export async function post(endpoint, data, options = {}) {
  */
 export async function put(endpoint, data, options = {}) {
   const url = buildApiUrl(endpoint);
-  return fetch(url, {
+  return fetchWithTimeout(url, {
+    ...buildRequestOptions(options),
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
+    headers: buildHeaders(options),
     body: JSON.stringify(data),
-    ...options,
-  });
+  }, getTimeoutMs(options));
 }
 
 /**
@@ -83,14 +138,11 @@ export async function put(endpoint, data, options = {}) {
  */
 export async function del(endpoint, options = {}) {
   const url = buildApiUrl(endpoint);
-  return fetch(url, {
+  return fetchWithTimeout(url, {
+    ...buildRequestOptions(options),
     method: 'DELETE',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-    ...options,
-  });
+    headers: buildHeaders(options),
+  }, getTimeoutMs(options));
 }
 
 /**

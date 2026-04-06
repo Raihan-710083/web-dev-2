@@ -75,12 +75,12 @@ The application uses environment variables for configuration. If you are using t
 
 ```env
 # API Domain - Base URL for API requests
-VITE_API_DOMAIN=http://localhost
+VITE_API_DOMAIN=http://localhost:8000
 ```
 
 **Note:** In Vite, environment variables must be prefixed with `VITE_` to be exposed to client-side code.
 
-The default API domain is `http://localhost`. Update this to match your backend server.
+The default API domain is `http://localhost:8000`. Update this to match your backend server.
 
 ### Using the Config
 
@@ -88,7 +88,7 @@ The default API domain is `http://localhost`. Update this to match your backend 
 import config from "@/config";
 
 // Access API domain
-const apiDomain = config.apiDomain; // 'http://localhost'
+const apiDomain = config.apiDomain; // 'http://localhost:8000'
 ```
 
 ## 📡 API Integration
@@ -161,7 +161,7 @@ Stories are automatically discovered from `src/**/*.stories.@(js|jsx|mjs|ts|tsx)
 
 ### Viewing Components
 
-- Open http://localhost:6006
+- Open http://localhost:6007
 - Browse components organized by atomic design level
 - Interact with components using controls
 - View documentation generated from component props

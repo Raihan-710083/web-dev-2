@@ -4,6 +4,9 @@ export default {
   title: 'Atoms/Badge',
   component: Badge,
   tags: ['autodocs'],
+  parameters: {
+    layout: 'centered',
+  },
   argTypes: {
     variant: {
       control: { type: 'select' },
@@ -19,6 +22,7 @@ export default {
 export const Default = {
   args: {
     variant: 'default',
+    size: 'md',
     children: 'Badge',
   },
   render: (args) => ({
@@ -26,20 +30,30 @@ export const Default = {
     setup() {
       return { args };
     },
-    template: '<Badge v-bind="args">Badge</Badge>',
+    template: `
+      <div class="p-6">
+        <Badge v-bind="args">{{ args.children }}</Badge>
+      </div>
+    `,
   }),
 };
 
 export const Primary = {
   args: {
     variant: 'primary',
+    size: 'md',
+    children: 'Primary',
   },
   render: (args) => ({
     components: { Badge },
     setup() {
       return { args };
     },
-    template: '<Badge v-bind="args">Primary</Badge>',
+    template: `
+      <div class="p-6">
+        <Badge v-bind="args">{{ args.children }}</Badge>
+      </div>
+    `,
   }),
 };
 
@@ -47,7 +61,7 @@ export const AllVariants = {
   render: () => ({
     components: { Badge },
     template: `
-      <div class="flex gap-2 flex-wrap">
+      <div class="flex gap-2 flex-wrap p-6">
         <Badge variant="default">Default</Badge>
         <Badge variant="primary">Primary</Badge>
         <Badge variant="secondary">Secondary</Badge>
@@ -63,7 +77,7 @@ export const AllSizes = {
   render: () => ({
     components: { Badge },
     template: `
-      <div class="flex gap-2 items-center">
+      <div class="flex gap-2 items-center p-6">
         <Badge size="sm">Small</Badge>
         <Badge size="md">Medium</Badge>
         <Badge size="lg">Large</Badge>

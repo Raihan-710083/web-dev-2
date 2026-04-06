@@ -1,136 +1,71 @@
-# Articles API
+# TableTrail Backend
 
-A RESTful API for managing articles built with PHP, following MVC architecture patterns.
+This backend provides the JSON API for TableTrail. It follows an MVC-style structure with controllers, services, repositories, models, and shared framework utilities.
 
-## Project Structure
+## Structure
 
-```
+```text
 backend/
 ├── app/
 │   ├── public/
-│   │   └── index.php          # Entry point and route dispatcher
+│   │   └── index.php
 │   └── src/
-│       ├── Controllers/        # Request handlers
-│       ├── Services/           # Business logic layer
-│       ├── Repositories/       # Data access layer
-│       ├── Models/             # Data models
-│       ├── Framework/          # Base controller class and other general framework code
-│       ├── Utils/              # Utility classes (JsonStore)
-│       └── data/               # JSON data storage
-├── docker-compose.yml          # Docker services configuration
-├── nginx.conf                  # Nginx configuration
-├── PHP.Dockerfile              # PHP Docker image configuration
-└── Articles_API.postman_collection.json  # Postman collection for API testing
+│       ├── Controllers/
+│       ├── Framework/
+│       ├── Models/
+│       ├── Repositories/
+│       ├── Services/
+│       └── Utils/
+├── docker-compose.yml
+├── nginx.conf
+└── PHP.Dockerfile
 ```
 
-## API Endpoints
+## Main Features
 
-### Get All Articles
+- resource-oriented routes for users, restaurants, menus, menu items, timeslots, reservations, and articles
+- JSON responses for API consumers
+- pagination and filtering on selected endpoints
+- JWT authentication with PHP session support
+- role-based access control for administrator routes
+- repository and service layers with interfaces
 
-```
-GET /articles
-```
+## Authentication
 
-Returns a list of all articles.
+- `POST /register`
+- `POST /login`
+- `POST /logout`
+- `GET /profile`
 
-### Get Article by ID
+Login and registration return a JWT token and also persist authenticated user data in the PHP session. Protected routes can therefore read auth from either the bearer token or the active session.
 
-```
-GET /articles/{id}
-```
+## Demo Accounts
 
-Returns a specific article by its ID.
+- Admin: `admin@tabletrail.demo` / `admin123`
+- Customer: `jamie@tabletrail.demo` / `welcome123`
 
-### Create Article
+## Security Notes
 
-```
-POST /articles
-Content-Type: application/json
+- database access uses prepared statements
+- PDO emulated prepares are disabled
+- passwords are hashed before storage
+- controller validation checks email, password length, URLs, integers, dates, times, and enum values
 
-{
-    "title": "Article Title",
-    "author": "Author Name",
-    "category": "Category",
-    "published": "2025-01-15",
-    "content": "Article content here"
-}
-```
-
-Creates a new article and returns it with the assigned ID.
-
-### Update Article
-
-```
-PUT /articles/{id}
-Content-Type: application/json
-
-{
-    "id": 123,
-    "title": "Updated Title",
-    "author": "Author Name",
-    "category": "Category",
-    "published": "2025-01-16",
-    "content": "Updated content"
-}
-```
-
-Updates an existing article by ID.
-
-### Delete Article
-
-```
-DELETE /articles/{id}
-```
-
-Deletes an article by ID.
-
-## Getting Started
-
-### Prerequisites
-
-- Docker and Docker Compose
-
-### Installation
-
-1. Clone the repository:
+## Local Run
 
 ```bash
 cd backend
+docker compose up -d
+docker compose exec php composer install
 ```
 
-2. Start the Docker containers:
+Database defaults for this project:
 
-```bash
-docker-compose up
-```
+- database name: `tabletrail_backend_db`
+- mysql host port: `3308`
+- php container connection: `mysql:3306`
 
-3. Run composer commands:
+Services:
 
-```bash
-docker-compose exec php composer [...]
-```
-
-### Running the Application
-
-The application will be available at:
-
-- **API**: http://localhost
-- **phpMyAdmin**: http://localhost:8080
-
-### Testing the API
-
-Import the `Articles_API.postman_collection.json` file into Postman to test all endpoints.
-
-## Docker Services
-
-- **nginx**: Web server (port 80)
-- **php**: PHP-FPM service
-- **mysql**: MariaDB database (port 3306)
-  - Username: `developer`
-  - Password: `secret123`
-  - Database: `developmentdb`
-- **phpmyadmin**: Database management interface (port 8080)
-
-## Data Storage
-
-Currently, the application uses JSON file-based storage (`app/src/data/articles.json`) for demonstration purposes. In production, this should be replaced with a proper database implementation.
+- API: `http://localhost:8000`
+- phpMyAdmin: `http://localhost:8081`
