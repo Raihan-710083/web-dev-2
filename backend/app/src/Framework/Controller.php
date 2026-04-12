@@ -28,12 +28,6 @@ class Controller
         echo json_encode(['error' => $message], JSON_PRETTY_PRINT);
     }
 
-    /**
-     * Maps POST data (JSON) to an instance of the specified class
-     * 
-     * @param string $className The fully qualified class name
-     * @return object|null Returns an instance of the class or null if data is invalid
-     */
     protected function mapPostDataToClass(string $className): ?object
     {
         $data = $this->getJsonInput();
@@ -103,6 +97,7 @@ class Controller
             $token = $this->getBearerToken();
             return JWT::decode($token, new Key($this->jwtSecret, 'HS256'));
         } catch (\Exception $jwtException) {
+            // Keep session auth as a fallback so local browser testing still works cleanly.
             if (!empty($_SESSION['user']) && is_array($_SESSION['user'])) {
                 return (object)$_SESSION['user'];
             }
@@ -157,6 +152,7 @@ class Controller
     {
         $message = $e->getMessage();
 
+        // These two cases are common enough that they get explicit API responses.
         if ($message === 'No token provided') {
             $this->sendErrorResponse('Unauthorized', 401);
             return;

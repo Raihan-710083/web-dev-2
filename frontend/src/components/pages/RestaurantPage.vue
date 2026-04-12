@@ -25,7 +25,7 @@ defineEmits(['create-reservation'])
             <span class="rounded-full border border-white/15 px-4 py-2">{{ currentRestaurant.contact }}</span>
           </div>
         </div>
-        <img :src="currentRestaurant.image_url" :alt="currentRestaurant.name" class="h-full min-h-[320px] w-full object-cover" />
+        <img :src="currentRestaurant.image_url" :alt="currentRestaurant.name" class="h-72 w-full object-cover sm:h-80 lg:h-full lg:max-h-[420px]" />
       </div>
     </article>
 
@@ -80,6 +80,9 @@ defineEmits(['create-reservation'])
                 </button>
               </div>
             </section>
+            <article v-if="currentRestaurantGroups.length === 0" class="rounded-[24px] border border-dashed border-stone-300 bg-white/70 p-5 text-sm leading-6 text-stone-600">
+              No future booking times are available for this restaurant right now. Please choose another restaurant or add a new future timeslot from the admin panel.
+            </article>
           </div>
         </section>
 
@@ -93,8 +96,8 @@ defineEmits(['create-reservation'])
             </div>
             <div class="grid gap-2">
               <label class="text-sm font-medium text-stone-700" for="reservation-timeslot">Timeslot</label>
-              <select id="reservation-timeslot" v-model="reservationForm.timeslotId" class="field-input">
-                <option value="">Select a timeslot</option>
+              <select id="reservation-timeslot" v-model="reservationForm.timeslotId" class="field-input" :disabled="currentRestaurantOptions.length === 0">
+                <option value="">{{ currentRestaurantOptions.length === 0 ? 'No future timeslots available' : 'Select a timeslot' }}</option>
                 <option v-for="option in currentRestaurantOptions" :key="option.id" :value="option.id">{{ option.label }}</option>
               </select>
             </div>
@@ -106,7 +109,11 @@ defineEmits(['create-reservation'])
               <label class="text-sm font-medium text-stone-700" for="reservation-notes">Special notes</label>
               <textarea id="reservation-notes" v-model="reservationForm.notes" class="field-input min-h-[110px]" placeholder="Accessibility, celebration notes, or seating preference"></textarea>
             </div>
-            <button class="rounded-[20px] bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-700" @click="$emit('create-reservation')">
+            <button
+              class="rounded-[20px] bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+              :disabled="currentRestaurantOptions.length === 0"
+              @click="$emit('create-reservation')"
+            >
               Confirm reservation
             </button>
           </div>

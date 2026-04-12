@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS reservations (
     restaurant_id INT NOT NULL,
     timeslot_id INT NOT NULL,
     guests INT NOT NULL DEFAULT 1,
-    status ENUM('pending', 'confirmed', 'cancelled') DEFAULT 'pending',
+    status ENUM('pending', 'confirmed', 'cancelled', 'completed') DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE,

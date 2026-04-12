@@ -8,9 +8,6 @@ use App\Repositories\UserRepository;
 
 interface IUserService
 {
-    /**
-     * @return User[]
-     */
     public function getAll(): array;
 
     public function getById(int $id): ?User;

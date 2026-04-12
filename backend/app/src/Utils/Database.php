@@ -9,6 +9,12 @@ class Database
 {
     private static ?PDO $instance = null;
 
+    private static function futureDate(int $daysAhead): string
+    {
+        $date = new \DateTimeImmutable('today');
+        return $date->modify(sprintf('+%d days', $daysAhead))->format('Y-m-d');
+    }
+
     public static function getConnection(): PDO
     {
         if (self::$instance === null) {
@@ -102,6 +108,7 @@ class Database
     {
         $restaurantCount = (int)$connection->query('SELECT COUNT(*) FROM restaurants')->fetchColumn();
         if ($restaurantCount > 0) {
+            // Only seed the starter catalog once for a fresh database.
             return;
         }
 
@@ -121,9 +128,9 @@ class Database
                     ],
                 ],
                 'timeslots' => [
-                    ['date' => '2026-04-05', 'time' => '18:00:00', 'available_slots' => 8],
-                    ['date' => '2026-04-05', 'time' => '20:15:00', 'available_slots' => 6],
-                    ['date' => '2026-04-06', 'time' => '19:00:00', 'available_slots' => 10],
+                    ['date' => self::futureDate(1), 'time' => '18:00:00', 'available_slots' => 8],
+                    ['date' => self::futureDate(1), 'time' => '20:15:00', 'available_slots' => 6],
+                    ['date' => self::futureDate(2), 'time' => '19:00:00', 'available_slots' => 10],
                 ],
             ],
             [
@@ -141,9 +148,9 @@ class Database
                     ],
                 ],
                 'timeslots' => [
-                    ['date' => '2026-04-05', 'time' => '17:30:00', 'available_slots' => 12],
-                    ['date' => '2026-04-05', 'time' => '19:45:00', 'available_slots' => 7],
-                    ['date' => '2026-04-07', 'time' => '18:30:00', 'available_slots' => 9],
+                    ['date' => self::futureDate(1), 'time' => '17:30:00', 'available_slots' => 12],
+                    ['date' => self::futureDate(1), 'time' => '19:45:00', 'available_slots' => 7],
+                    ['date' => self::futureDate(3), 'time' => '18:30:00', 'available_slots' => 9],
                 ],
             ],
             [
@@ -161,9 +168,9 @@ class Database
                     ],
                 ],
                 'timeslots' => [
-                    ['date' => '2026-04-06', 'time' => '18:15:00', 'available_slots' => 10],
-                    ['date' => '2026-04-06', 'time' => '20:30:00', 'available_slots' => 6],
-                    ['date' => '2026-04-08', 'time' => '19:15:00', 'available_slots' => 8],
+                    ['date' => self::futureDate(2), 'time' => '18:15:00', 'available_slots' => 10],
+                    ['date' => self::futureDate(2), 'time' => '20:30:00', 'available_slots' => 6],
+                    ['date' => self::futureDate(4), 'time' => '19:15:00', 'available_slots' => 8],
                 ],
             ],
         ];

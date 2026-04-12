@@ -1,11 +1,21 @@
 <script setup>
 const emit = defineEmits(['set-auth-mode', 'submit-auth'])
 
-defineProps({
+const props = defineProps({
   authMode: { type: String, required: true },
   authForm: { type: Object, required: true },
   isLoading: { type: Boolean, default: false },
 })
+
+function switchMode(mode) {
+  if (props.authMode === mode) return
+
+  props.authForm.name = ''
+  props.authForm.email = ''
+  props.authForm.password = ''
+  props.authForm.confirmPassword = ''
+  emit('set-auth-mode', mode)
+}
 </script>
 
 <template>
@@ -14,13 +24,13 @@ defineProps({
       <p class="text-xs font-semibold uppercase tracking-[0.3em] text-stone-500">Authentication</p>
       <h1 class="mt-2 font-serif text-4xl text-stone-900">{{ authMode === 'login' ? 'Sign in to continue' : 'Create your customer account' }}</h1>
       <p class="mt-4 max-w-2xl text-sm leading-7 text-stone-600">
-        The form uses the backend authentication endpoints and keeps a demo fallback available for offline development scenarios.
+        Customer and administrator access is handled through the backend authentication endpoints with role-based protection for admin actions.
       </p>
 
       <div class="mt-8 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
         <aside class="rounded-[28px] bg-stone-900 p-6 text-white">
           <p class="text-xs font-semibold uppercase tracking-[0.25em] text-stone-300">Quick access</p>
-          <h2 class="mt-4 font-serif text-3xl">Demo credentials</h2>
+          <h2 class="mt-4 font-serif text-3xl">Seeded accounts</h2>
           <div class="mt-6 space-y-5 text-sm leading-6 text-stone-100">
             <div>
               <p class="font-semibold">Customer account</p>
@@ -34,9 +44,27 @@ defineProps({
         </aside>
 
         <div class="rounded-[28px] bg-white p-6 shadow-[0_18px_50px_rgba(60,40,28,0.09)]">
-          <div class="mb-5 flex rounded-full bg-stone-100 p-1 text-sm font-semibold text-stone-600">
-            <button type="button" class="flex-1 rounded-full px-4 py-2 transition" :class="authMode === 'login' ? 'bg-white text-stone-900 shadow-sm' : ''" @click="emit('set-auth-mode', 'login')">Login</button>
-            <button type="button" class="flex-1 rounded-full px-4 py-2 transition" :class="authMode === 'register' ? 'bg-white text-stone-900 shadow-sm' : ''" @click="emit('set-auth-mode', 'register')">Register</button>
+          <div class="mb-5 flex w-full rounded-full bg-stone-100 p-1 text-sm font-semibold text-stone-600" role="tablist" aria-label="Authentication mode">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="authMode === 'login'"
+              class="flex-1 rounded-full px-5 py-2.5 transition"
+              :class="authMode === 'login' ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-600 hover:bg-white/70 hover:text-stone-900'"
+              @click="switchMode('login')"
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="authMode === 'register'"
+              class="flex-1 rounded-full px-5 py-2.5 transition"
+              :class="authMode === 'register' ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-600 hover:bg-white/70 hover:text-stone-900'"
+              @click="switchMode('register')"
+            >
+              Register
+            </button>
           </div>
 
           <form class="grid gap-4" @submit.prevent="emit('submit-auth')">

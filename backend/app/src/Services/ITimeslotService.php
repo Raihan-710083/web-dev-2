@@ -6,9 +6,6 @@ use App\Models\Timeslot;
 
 interface ITimeslotService
 {
-    /**
-     * @return Timeslot[]
-     */
     public function getAll(array $filters = [], int $page = 1, int $perPage = 10): array;
 
     public function countAll(array $filters = []): int;

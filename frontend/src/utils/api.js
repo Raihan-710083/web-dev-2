@@ -1,155 +1,135 @@
-import config from '../config.js';
+import axios from 'axios'
+import config from '../config.js'
 
-let authToken = typeof window !== 'undefined' ? window.localStorage.getItem('restaurant-app-token') : null;
+let authToken = typeof window !== 'undefined' ? window.localStorage.getItem('restaurant-app-token') : null
 
-/**
- * API Utility Functions
- * 
- * Helper functions for making API requests using the app configuration
- */
-
-/**
- * Build the full API URL for an endpoint
- * @param {string} endpoint - API endpoint (e.g., '/articles')
- * @returns {string} Full API URL
- */
-function buildApiUrl(endpoint) {
-  const baseUrl = config.apiDomain.replace(/\/$/, ''); // Remove trailing slash
-  const path = endpoint.replace(/^\//, ''); // Remove leading slash from endpoint
-  return `${baseUrl}/${path}`;
-}
-
-function buildHeaders(options = {}) {
-  const headers = {
+const apiClient = axios.create({
+  baseURL: config.apiDomain.replace(/\/$/, ''),
+  timeout: 5000,
+  withCredentials: true,
+  headers: {
     'Content-Type': 'application/json',
-    ...options.headers,
-  };
+  },
+})
 
-  if (authToken && !headers.Authorization) {
-    headers.Authorization = `Bearer ${authToken}`;
+apiClient.interceptors.request.use((requestConfig) => {
+  if (authToken) {
+    requestConfig.headers.Authorization = `Bearer ${authToken}`
   }
 
-  return headers;
+  return requestConfig
+})
+
+function buildApiUrl(endpoint) {
+  const baseUrl = config.apiDomain.replace(/\/$/, '')
+  const path = endpoint.replace(/^\//, '')
+  return `${baseUrl}/${path}`
 }
 
-function buildRequestOptions(options = {}) {
+function createResponseLike(status, data) {
+  const serialized = typeof data === 'string' ? data : JSON.stringify(data ?? null)
+
   return {
-    credentials: 'include',
-    ...options,
-  };
+    ok: status >= 200 && status < 300,
+    status,
+    async json() {
+      return data
+    },
+    async text() {
+      return serialized
+    },
+  }
 }
 
-function getTimeoutMs(options = {}) {
-  return typeof options.timeoutMs === 'number' ? options.timeoutMs : 5000;
+function createTimeoutError(timeoutMs) {
+  const timeoutError = new Error(`Request timed out after ${timeoutMs}ms`)
+  timeoutError.name = 'TimeoutError'
+  return timeoutError
 }
 
-async function fetchWithTimeout(url, requestOptions = {}, timeoutMs = 5000) {
-  const controller = new AbortController();
-  let timeoutId;
+function normalizeRequestError(error, timeoutMs) {
+  if (error.code === 'ECONNABORTED') {
+    throw createTimeoutError(timeoutMs)
+  }
+
+  if (error.response) {
+    return createResponseLike(error.response.status, error.response.data)
+  }
+
+  throw new TypeError(error.message || 'Network request failed')
+}
+
+async function request(method, endpoint, data, options = {}) {
+  const timeoutMs = typeof options.timeoutMs === 'number' ? options.timeoutMs : 5000
 
   try {
-    return await Promise.race([
-      fetch(url, {
-        ...requestOptions,
-        signal: controller.signal,
-      }),
-      new Promise((_, reject) => {
-        timeoutId = globalThis.setTimeout(() => {
-          controller.abort();
-          const error = new Error(`Request timed out after ${timeoutMs}ms`);
-          error.name = 'TimeoutError';
-          reject(error);
-        }, timeoutMs);
-      }),
-    ]);
-  } finally {
-    if (timeoutId) {
-      globalThis.clearTimeout(timeoutId);
-    }
+    const response = await apiClient.request({
+      url: endpoint,
+      method,
+      data,
+      headers: options.headers,
+      timeout: timeoutMs,
+    })
+
+    return createResponseLike(response.status, response.data)
+  } catch (error) {
+    return normalizeRequestError(error, timeoutMs)
+  }
+}
+
+async function requestForm(method, endpoint, formData, options = {}) {
+  const timeoutMs = typeof options.timeoutMs === 'number' ? options.timeoutMs : 5000
+
+  try {
+    const response = await apiClient.request({
+      url: endpoint,
+      method,
+      data: formData,
+      headers: {
+        ...options.headers,
+        'Content-Type': undefined,
+      },
+      timeout: timeoutMs,
+    })
+
+    return createResponseLike(response.status, response.data)
+  } catch (error) {
+    return normalizeRequestError(error, timeoutMs)
   }
 }
 
 export function setAuthToken(token) {
-  authToken = token || null;
+  authToken = token || null
 
   if (typeof window !== 'undefined') {
     if (authToken) {
-      window.localStorage.setItem('restaurant-app-token', authToken);
+      window.localStorage.setItem('restaurant-app-token', authToken)
     } else {
-      window.localStorage.removeItem('restaurant-app-token');
+      window.localStorage.removeItem('restaurant-app-token')
     }
   }
 }
 
-/**
- * Make a GET request to the API
- * @param {string} endpoint - API endpoint (e.g., '/articles')
- * @param {RequestInit} options - Fetch options
- * @returns {Promise<Response>}
- */
 export async function get(endpoint, options = {}) {
-  const url = buildApiUrl(endpoint);
-  return fetchWithTimeout(url, {
-    ...buildRequestOptions(options),
-    method: 'GET',
-    headers: buildHeaders(options),
-  }, getTimeoutMs(options));
+  return request('GET', endpoint, undefined, options)
 }
 
-/**
- * Make a POST request to the API
- * @param {string} endpoint - API endpoint
- * @param {object} data - Request body data
- * @param {RequestInit} options - Fetch options
- * @returns {Promise<Response>}
- */
 export async function post(endpoint, data, options = {}) {
-  const url = buildApiUrl(endpoint);
-  return fetchWithTimeout(url, {
-    ...buildRequestOptions(options),
-    method: 'POST',
-    headers: buildHeaders(options),
-    body: JSON.stringify(data),
-  }, getTimeoutMs(options));
+  return request('POST', endpoint, data, options)
 }
 
-/**
- * Make a PUT request to the API
- * @param {string} endpoint - API endpoint
- * @param {object} data - Request body data
- * @param {RequestInit} options - Fetch options
- * @returns {Promise<Response>}
- */
+export async function postForm(endpoint, formData, options = {}) {
+  return requestForm('POST', endpoint, formData, options)
+}
+
 export async function put(endpoint, data, options = {}) {
-  const url = buildApiUrl(endpoint);
-  return fetchWithTimeout(url, {
-    ...buildRequestOptions(options),
-    method: 'PUT',
-    headers: buildHeaders(options),
-    body: JSON.stringify(data),
-  }, getTimeoutMs(options));
+  return request('PUT', endpoint, data, options)
 }
 
-/**
- * Make a DELETE request to the API
- * @param {string} endpoint - API endpoint
- * @param {RequestInit} options - Fetch options
- * @returns {Promise<Response>}
- */
 export async function del(endpoint, options = {}) {
-  const url = buildApiUrl(endpoint);
-  return fetchWithTimeout(url, {
-    ...buildRequestOptions(options),
-    method: 'DELETE',
-    headers: buildHeaders(options),
-  }, getTimeoutMs(options));
+  return request('DELETE', endpoint, undefined, options)
 }
 
-/**
- * Get the full API URL for an endpoint
- * @param {string} endpoint - API endpoint
- * @returns {string} Full API URL
- */
 export function getApiUrl(endpoint) {
-  return buildApiUrl(endpoint);
+  return buildApiUrl(endpoint)
 }
