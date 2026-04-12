@@ -1,27 +1,39 @@
-# Github
+# GitHub
 
 - https://github.com/Raihan-710083/web-dev-2
 
-
 # TableTrail
 
-TableTrail is my Web Development 2 project. It is a full-stack restaurant reservation and menu management system.
+TableTrail is a full-stack Web Development 2 project focused on restaurant discovery, reservation management, and restaurant administration.
 
-The application allows:
-
-- visitors to browse restaurants and view menus
-- customers to register, log in, and manage reservations
-- administrators to manage restaurants, menus, menu items, timeslots, and reservations
-- If admin clcik on eidt restaurnt button it takes admin to the section where admin can create new restaurant ( this was a bit confusing for admin thats why i mentioned it here)
+It was designed around a realistic use case: customers need an easy way to browse restaurants, inspect menus, and book tables online, while restaurant administrators need a protected interface to manage restaurant content, menus, timeslots, and reservations.
 
 The project uses:
 
-- a Vue 3 frontend
-- a PHP backend
-- a MySQL database
+- Vue 3 for the frontend
+- PHP for the backend
+- MySQL/MariaDB for data storage
 - a REST API with JSON responses
-- JWT authentication
+- JWT-based authentication and authorization
+- Tailwind CSS for styling
 
+## Project Proposal Summary
+
+This project was proposed as a Restaurant Reservation and Menu Management System.
+
+The original proposal included:
+
+- restaurant browsing and restaurant detail pages
+- user registration and login
+- reservation creation and management
+- an administrator panel for managing restaurants, menus, menu items, timeslots, and reservations
+- a component-based frontend
+- a PHP backend using an MVC-style structure
+- REST API communication
+- authentication with JWT
+- responsive styling with a CSS framework
+
+The final implementation follows that proposal closely, with Tailwind CSS used as the styling framework in the final version.
 
 ## Main Features
 
@@ -41,10 +53,11 @@ The project uses:
 - log in as administrator
 - create, edit, and delete restaurants
 - create and manage timeslots
-- create, delete, and manage menus
-- create, delete, and manage menus
-- create, and manage menu items
+- create, edit, and delete menus
+- create and manage menu items
 - view and manage reservations
+- upload restaurant images
+- edit button will take you to the add restaurant section there you can edit the     restaurant info
 
 ## Technical Structure
 
@@ -53,26 +66,28 @@ The project uses:
 The frontend is built with Vue 3 and includes:
 
 - single file components
-- reusable components
+- reusable UI components
 - routing with Vue Router
 - state management with Pinia
 - API communication with Axios
 - responsive styling with Tailwind CSS
+- Storybook for isolated component development
 
 ### Backend
 
 The backend is built with PHP and includes:
 
 - MVC-style structure
-- routing
+- FastRoute-based routing
 - namespaces
 - Composer autoloading
 - REST API endpoints
 - JWT authentication and authorization
+- validation and error responses for API requests
 
 ### Database
 
-The project uses MySQL with tables such as:
+The project uses MySQL/MariaDB with tables such as:
 
 - users
 - restaurants
@@ -83,7 +98,7 @@ The project uses MySQL with tables such as:
 
 ## Lecture Alignment
 
-This project was built to match the topics covered in the lectures.
+This project was built to reflect the main topics covered in Web Development 2.
 
 - Vue project setup
 - single file components
@@ -143,29 +158,29 @@ Frontend URL:
 
 ## Demo Mode And Backend Mode
 
-The application can run in two different modes:
+The application can run in two different modes.
 
-### Backend mode
+### Backend Mode
 
-`Backend mode` is the main version of the application and the version that should be used for grading.
+`Backend mode` is the main version of the application and the version intended for grading.
 
 In this mode:
 
-- the frontend is connected to the PHP backend
+- the frontend connects to the PHP backend
 - data is loaded through the REST API
-- restaurants, menus, timeslots, users, and reservations come from the MySQL database
+- restaurants, menus, timeslots, users, and reservations come from the database
 - login and protected actions use the real backend authentication flow
 
 When the backend is running correctly, the top banner in the application should show `Backend mode`.
 
-### Demo mode
+### Demo Mode
 
-`Demo mode` is a fallback mode. It exists so the frontend can still display restaurant content if the backend is unavailable.
+`Demo mode` is a fallback mode for development and backup display when the backend is unavailable.
 
 In this mode:
 
-- the frontend uses seeded demo restaurant data
-- it is mainly useful for development and backup display purposes
+- the frontend uses seeded restaurant data
+- it is useful for frontend development and backup demonstrations
 - it is not the preferred mode for final grading
 
 Important:
@@ -173,9 +188,9 @@ Important:
 - core actions such as login, registration, reservation changes, and admin management are intended to be demonstrated in `Backend mode`
 - for submission and testing, `Backend mode` is the version that matters most
 
-### Storybook
+## Storybook
 
-Storybook is included because it was discussed in the lectures and is used here for isolated component development.
+Storybook is included because it was discussed in the lectures and is used for isolated component development.
 
 Run Storybook with:
 
@@ -200,7 +215,7 @@ The schema files are located here:
 
 After starting the backend, the API can be checked in the browser, Postman, or the terminal.
 
-### Public endpoints
+### Public Endpoints
 
 These should return JSON without logging in:
 
@@ -208,7 +223,7 @@ These should return JSON without logging in:
 - `GET http://localhost/timeslots`
 - `GET http://localhost/menus`
 
-### Protected endpoints
+### Protected Endpoints
 
 These require authentication:
 
@@ -218,7 +233,7 @@ These require authentication:
 
 If no valid login token is provided, protected endpoints should return an authorization error such as `401 Unauthorized`.
 
-### Login test with curl
+### Login Test With curl
 
 ```bash
 curl -X POST http://localhost/login \
@@ -228,7 +243,7 @@ curl -X POST http://localhost/login \
 
 This should return JSON containing a `user` object and a `token`.
 
-### Protected request with JWT
+### Protected Request With JWT
 
 Replace `YOUR_TOKEN` with the token returned by `/login`:
 
@@ -237,7 +252,17 @@ curl http://localhost/profile \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
+## Rubric-Relevant Notes
 
+The project includes rubric-relevant elements such as:
+
+- a component-based frontend with routing and Pinia state management
+- a CSS framework for styling
+- a REST-style backend with GET, POST, PUT, and DELETE routes
+- filtering and pagination support on GET endpoints
+- JWT authentication
+- user roles with backend authorization checks
+- backend structure using routing, namespaces, Composer autoloading, and MVC-style separation
 
 ## AI Disclosure
 

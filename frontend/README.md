@@ -116,9 +116,15 @@ The frontend state is organized with Pinia and split into smaller store modules.
   - logout
   - customer reservation creation, editing, and status updates
 - `src/stores/restaurantApp/admin.js`
+  - main admin store entry point
+  - combines the smaller admin modules into one interface
+- `src/stores/restaurantApp/admin/restaurants.js`
   - admin restaurant management
   - image upload
-  - menu, menu item, and timeslot management
+- `src/stores/restaurantApp/admin/menus.js`
+  - menu and menu item management
+- `src/stores/restaurantApp/admin/timeslots.js`
+  - timeslot management
 
 This structure keeps the main store smaller and makes the app easier to maintain than keeping all state logic in one large file.
 
