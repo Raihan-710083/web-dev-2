@@ -88,6 +88,40 @@ export function createAdminModule(ctx) {
     }
   }
 
+  async function updateExistingRestaurant() {
+    const restaurant = appState.restaurants.find((entry) => entry.id === adminEditingRestaurantId.value)
+    if (!restaurant) return false
+
+    const response = await put(`/restaurants/${restaurant.id}`, clone(adminRestaurantForm))
+    await ctx.ensureSuccessfulResponse(response, 'Backend restaurant update failed')
+
+    ctx.invalidateApiCache(RESTAURANT_SYNC_KEYS)
+    Object.assign(restaurant, clone(adminRestaurantForm))
+    setStatus(`${restaurant.name} was updated successfully.`, 'success')
+    return true
+  }
+
+  async function createRestaurant() {
+    const response = await post('/restaurants', clone(adminRestaurantForm))
+    const created = await ctx.readSuccessfulJson(response, 'Backend restaurant creation failed.')
+    const restaurantName = adminRestaurantForm.name
+
+    ctx.invalidateApiCache(RESTAURANT_SYNC_KEYS)
+    appState.restaurants.unshift({
+      ...createSeedState().restaurants[0],
+      ...created,
+      heroTag: adminRestaurantForm.heroTag || 'New venue',
+      priceRange: adminRestaurantForm.priceRange || 'EUR 30-60',
+      gallery: [adminRestaurantForm.image_url].filter(Boolean),
+      menuSections: [],
+      timeslots: [],
+      rating: '4.7',
+    })
+    resetAdminRestaurantForm()
+    setStatus(`${restaurantName} was added to the platform.`, 'success')
+    return true
+  }
+
   async function submitRestaurantForm() {
     if (!adminRestaurantForm.name || !adminRestaurantForm.cuisine || !adminRestaurantForm.location) {
       setStatus('Name, cuisine, and location are required for restaurants.', 'warning')
@@ -95,41 +129,12 @@ export function createAdminModule(ctx) {
     }
     if (!requireBackendForWrite('Restaurant management')) return
 
-    if (adminEditingRestaurantId.value) {
-      const restaurant = appState.restaurants.find((entry) => entry.id === adminEditingRestaurantId.value)
-      if (!restaurant) return
-      try {
-        const response = await put(`/restaurants/${restaurant.id}`, clone(adminRestaurantForm))
-        await ctx.ensureSuccessfulResponse(response, 'Backend restaurant update failed')
-      } catch (error) {
-        setStatus(error.message || 'Restaurant could not be updated in the backend.', 'error')
-        return
-      }
-      ctx.invalidateApiCache(RESTAURANT_SYNC_KEYS)
-      Object.assign(restaurant, clone(adminRestaurantForm))
-      setStatus(`${restaurant.name} was updated successfully.`, 'success')
-    } else {
-      try {
-        const response = await post('/restaurants', clone(adminRestaurantForm))
-        const created = await ctx.readSuccessfulJson(response, 'Backend restaurant creation failed.')
-        ctx.invalidateApiCache(RESTAURANT_SYNC_KEYS)
-        appState.restaurants.unshift({
-          ...createSeedState().restaurants[0],
-          ...created,
-          heroTag: adminRestaurantForm.heroTag || 'New venue',
-          priceRange: adminRestaurantForm.priceRange || 'EUR 30-60',
-          gallery: [adminRestaurantForm.image_url].filter(Boolean),
-          menuSections: [],
-          timeslots: [],
-          rating: '4.7',
-        })
-        resetAdminRestaurantForm()
-        setStatus(`${adminRestaurantForm.name} was added to the platform.`, 'success')
-        return
-      } catch (error) {
-        setStatus(error.message || 'Restaurant could not be created in the backend.', 'error')
-        return
-      }
+    try {
+      const completed = adminEditingRestaurantId.value ? await updateExistingRestaurant() : await createRestaurant()
+      if (!completed || !adminEditingRestaurantId.value) return
+    } catch (error) {
+      setStatus(error.message || `Restaurant could not be ${adminEditingRestaurantId.value ? 'updated' : 'created'} in the backend.`, 'error')
+      return
     }
     resetAdminRestaurantForm()
   }

@@ -10,6 +10,7 @@ use App\Services\ReservationService;
 class ReservationController extends Controller
 {
     private IReservationService $reservationService;
+    private const RESERVATION_STATUSES = ['pending', 'confirmed', 'cancelled', 'completed'];
 
     public function __construct()
     {
@@ -65,7 +66,7 @@ class ReservationController extends Controller
                 $this->validatePositiveInt($reservation->restaurant_id, 'restaurant_id'),
                 $this->validatePositiveInt($reservation->timeslot_id, 'timeslot_id'),
                 $this->validatePositiveInt($reservation->guests, 'guests'),
-                $this->validateEnum($reservation->status, 'status', ['pending', 'confirmed', 'cancelled', 'completed'], false),
+                $this->validateEnum($reservation->status, 'status', self::RESERVATION_STATUSES, false),
             ]);
             if ($validationError) {
                 return $this->sendErrorResponse($validationError, 422);
@@ -75,6 +76,34 @@ class ReservationController extends Controller
         } catch (\Exception $e) {
             return $this->sendExceptionResponse($e);
         }
+    }
+
+    private function fillReservationUpdateDefaults(Reservation $reservation, Reservation $existing, object $currentUser): void
+    {
+        $reservation->id = $existing->id;
+        $reservation->user_id = ($currentUser->role ?? '') === 'admin' ? ($reservation->user_id ?: $existing->user_id) : $existing->user_id;
+        if (!$reservation->restaurant_id) {
+            $reservation->restaurant_id = $existing->restaurant_id;
+        }
+        if (!$reservation->timeslot_id) {
+            $reservation->timeslot_id = $existing->timeslot_id;
+        }
+        if (!$reservation->guests) {
+            $reservation->guests = $existing->guests;
+        }
+        if (empty($reservation->status)) {
+            $reservation->status = $existing->status;
+        }
+    }
+
+    private function validateReservationPayload(Reservation $reservation): ?string
+    {
+        return $this->firstValidationError([
+            $this->validatePositiveInt($reservation->restaurant_id, 'restaurant_id'),
+            $this->validatePositiveInt($reservation->timeslot_id, 'timeslot_id'),
+            $this->validatePositiveInt($reservation->guests, 'guests'),
+            $this->validateEnum($reservation->status, 'status', self::RESERVATION_STATUSES),
+        ]);
     }
 
     public function update($vars = [])
@@ -92,27 +121,8 @@ class ReservationController extends Controller
             if (($currentUser->role ?? '') !== 'admin' && (int)$currentUser->user_id !== $existing->user_id) {
                 return $this->sendErrorResponse('Forbidden', 403);
             }
-            $reservation->id = $existing->id;
-            $reservation->user_id = ($currentUser->role ?? '') === 'admin' ? ($reservation->user_id ?: $existing->user_id) : $existing->user_id;
-            if (!$reservation->restaurant_id) {
-                $reservation->restaurant_id = $existing->restaurant_id;
-            }
-            if (!$reservation->timeslot_id) {
-                $reservation->timeslot_id = $existing->timeslot_id;
-            }
-            if (!$reservation->guests) {
-                $reservation->guests = $existing->guests;
-            }
-            if (empty($reservation->status)) {
-                $reservation->status = $existing->status;
-            }
-
-            $validationError = $this->firstValidationError([
-                $this->validatePositiveInt($reservation->restaurant_id, 'restaurant_id'),
-                $this->validatePositiveInt($reservation->timeslot_id, 'timeslot_id'),
-                $this->validatePositiveInt($reservation->guests, 'guests'),
-                $this->validateEnum($reservation->status, 'status', ['pending', 'confirmed', 'cancelled', 'completed']),
-            ]);
+            $this->fillReservationUpdateDefaults($reservation, $existing, $currentUser);
+            $validationError = $this->validateReservationPayload($reservation);
             if ($validationError) {
                 return $this->sendErrorResponse($validationError, 422);
             }

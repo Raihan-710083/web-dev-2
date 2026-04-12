@@ -112,7 +112,19 @@ class Database
             return;
         }
 
-        $restaurants = [
+        $insertRestaurant = $connection->prepare('INSERT INTO restaurants (name, description, cuisine, location, contact, image_url) VALUES (?, ?, ?, ?, ?, ?)');
+        $insertMenu = $connection->prepare('INSERT INTO menus (restaurant_id, name) VALUES (?, ?)');
+        $insertMenuItem = $connection->prepare('INSERT INTO menu_items (menu_id, name, description, price) VALUES (?, ?, ?, ?)');
+        $insertTimeslot = $connection->prepare('INSERT INTO timeslots (restaurant_id, date, time, available_slots) VALUES (?, ?, ?, ?)');
+
+        foreach (self::getDemoRestaurants() as $restaurant) {
+            self::insertDemoRestaurant($connection, $insertRestaurant, $insertMenu, $insertMenuItem, $insertTimeslot, $restaurant);
+        }
+    }
+
+    private static function getDemoRestaurants(): array
+    {
+        return [
             [
                 'name' => 'Ember & Thyme',
                 'description' => 'A warm, design-forward dining room serving fire-roasted vegetables, dry-aged steaks, and seasonal tasting plates a short walk from the canals.',
@@ -174,34 +186,38 @@ class Database
                 ],
             ],
         ];
+    }
 
-        $insertRestaurant = $connection->prepare('INSERT INTO restaurants (name, description, cuisine, location, contact, image_url) VALUES (?, ?, ?, ?, ?, ?)');
-        $insertMenu = $connection->prepare('INSERT INTO menus (restaurant_id, name) VALUES (?, ?)');
-        $insertMenuItem = $connection->prepare('INSERT INTO menu_items (menu_id, name, description, price) VALUES (?, ?, ?, ?)');
-        $insertTimeslot = $connection->prepare('INSERT INTO timeslots (restaurant_id, date, time, available_slots) VALUES (?, ?, ?, ?)');
+    private static function insertDemoRestaurant(PDO $connection, \PDOStatement $insertRestaurant, \PDOStatement $insertMenu, \PDOStatement $insertMenuItem, \PDOStatement $insertTimeslot, array $restaurant): void
+    {
+        $insertRestaurant->execute([
+            $restaurant['name'],
+            $restaurant['description'],
+            $restaurant['cuisine'],
+            $restaurant['location'],
+            $restaurant['contact'],
+            $restaurant['image_url'],
+        ]);
 
-        foreach ($restaurants as $restaurant) {
-            $insertRestaurant->execute([
-                $restaurant['name'],
-                $restaurant['description'],
-                $restaurant['cuisine'],
-                $restaurant['location'],
-                $restaurant['contact'],
-                $restaurant['image_url'],
-            ]);
+        $restaurantId = (int)$connection->lastInsertId();
+        self::insertDemoMenu($connection, $insertMenu, $insertMenuItem, $restaurantId, $restaurant['menu']);
+        self::insertDemoTimeslots($insertTimeslot, $restaurantId, $restaurant['timeslots']);
+    }
 
-            $restaurantId = (int)$connection->lastInsertId();
+    private static function insertDemoMenu(PDO $connection, \PDOStatement $insertMenu, \PDOStatement $insertMenuItem, int $restaurantId, array $menu): void
+    {
+        $insertMenu->execute([$restaurantId, $menu['name']]);
+        $menuId = (int)$connection->lastInsertId();
 
-            $insertMenu->execute([$restaurantId, $restaurant['menu']['name']]);
-            $menuId = (int)$connection->lastInsertId();
+        foreach ($menu['items'] as $item) {
+            $insertMenuItem->execute([$menuId, $item['name'], $item['description'], $item['price']]);
+        }
+    }
 
-            foreach ($restaurant['menu']['items'] as $item) {
-                $insertMenuItem->execute([$menuId, $item['name'], $item['description'], $item['price']]);
-            }
-
-            foreach ($restaurant['timeslots'] as $timeslot) {
-                $insertTimeslot->execute([$restaurantId, $timeslot['date'], $timeslot['time'], $timeslot['available_slots']]);
-            }
+    private static function insertDemoTimeslots(\PDOStatement $insertTimeslot, int $restaurantId, array $timeslots): void
+    {
+        foreach ($timeslots as $timeslot) {
+            $insertTimeslot->execute([$restaurantId, $timeslot['date'], $timeslot['time'], $timeslot['available_slots']]);
         }
     }
 }

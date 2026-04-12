@@ -49,40 +49,61 @@ class RestaurantController extends Controller
         }
     }
 
+    private function prepareRestaurantPayload(): ?Restaurant
+    {
+        $restaurant = $this->mapPostDataToClass(Restaurant::class);
+        if (!$restaurant) {
+            return null;
+        }
+
+        $restaurant->name = $this->sanitizeText($restaurant->name);
+        $restaurant->description = $this->sanitizeText($restaurant->description);
+        $restaurant->cuisine = $this->sanitizeText($restaurant->cuisine);
+        $restaurant->location = $this->sanitizeText($restaurant->location);
+        $restaurant->contact = $this->sanitizeText($restaurant->contact);
+        $restaurant->image_url = $restaurant->image_url !== null ? trim($restaurant->image_url) : null;
+
+        return $restaurant;
+    }
+
+    private function validateRestaurantPayload(Restaurant $restaurant): ?string
+    {
+        return $this->firstValidationError([
+            $this->validateRequiredText($restaurant->name, 'name'),
+            $this->validateRequiredText($restaurant->description, 'description', 1000),
+            $this->validateRequiredText($restaurant->cuisine, 'cuisine'),
+            $this->validateRequiredText($restaurant->location, 'location'),
+            $this->validateRequiredText($restaurant->contact, 'contact'),
+            $this->validateUrl($restaurant->image_url, 'image_url', false),
+        ]);
+    }
+
+    private function handleAdminAuthException(\Exception $e)
+    {
+        if ($e->getMessage() === 'Forbidden' || $e->getMessage() === 'No token provided') {
+            return $this->sendErrorResponse($e->getMessage() === 'Forbidden' ? 'Forbidden' : 'Unauthorized', $e->getMessage() === 'Forbidden' ? 403 : 401);
+        }
+
+        return $this->sendErrorResponse('Internal server error', 500);
+    }
+
     public function create()
     {
         try {
             $this->requireAdmin();
-            $restaurant = $this->mapPostDataToClass(Restaurant::class);
+            $restaurant = $this->prepareRestaurantPayload();
             if (!$restaurant) {
                 return $this->sendErrorResponse('Invalid JSON payload', 400);
             }
 
-            $restaurant->name = $this->sanitizeText($restaurant->name);
-            $restaurant->description = $this->sanitizeText($restaurant->description);
-            $restaurant->cuisine = $this->sanitizeText($restaurant->cuisine);
-            $restaurant->location = $this->sanitizeText($restaurant->location);
-            $restaurant->contact = $this->sanitizeText($restaurant->contact);
-            $restaurant->image_url = $restaurant->image_url !== null ? trim($restaurant->image_url) : null;
-
-            $validationError = $this->firstValidationError([
-                $this->validateRequiredText($restaurant->name, 'name'),
-                $this->validateRequiredText($restaurant->description, 'description', 1000),
-                $this->validateRequiredText($restaurant->cuisine, 'cuisine'),
-                $this->validateRequiredText($restaurant->location, 'location'),
-                $this->validateRequiredText($restaurant->contact, 'contact'),
-                $this->validateUrl($restaurant->image_url, 'image_url', false),
-            ]);
+            $validationError = $this->validateRestaurantPayload($restaurant);
             if ($validationError) {
                 return $this->sendErrorResponse($validationError, 422);
             }
             $restaurant = $this->restaurantService->create($restaurant);
             return $this->sendSuccessResponse($restaurant, 201);
         } catch (\Exception $e) {
-            if ($e->getMessage() === 'Forbidden' || $e->getMessage() === 'No token provided') {
-                return $this->sendErrorResponse($e->getMessage() === 'Forbidden' ? 'Forbidden' : 'Unauthorized', $e->getMessage() === 'Forbidden' ? 403 : 401);
-            }
-            return $this->sendErrorResponse('Internal server error', 500);
+            return $this->handleAdminAuthException($e);
         }
     }
 
@@ -90,27 +111,14 @@ class RestaurantController extends Controller
     {
         try {
             $this->requireAdmin();
-            $restaurant = $this->mapPostDataToClass(Restaurant::class);
+            $restaurant = $this->prepareRestaurantPayload();
             if (!$restaurant) {
                 return $this->sendErrorResponse('Invalid JSON payload', 400);
             }
             $id = (int)($vars['id'] ?? 0);
             $restaurant->id = $id;
-            $restaurant->name = $this->sanitizeText($restaurant->name);
-            $restaurant->description = $this->sanitizeText($restaurant->description);
-            $restaurant->cuisine = $this->sanitizeText($restaurant->cuisine);
-            $restaurant->location = $this->sanitizeText($restaurant->location);
-            $restaurant->contact = $this->sanitizeText($restaurant->contact);
-            $restaurant->image_url = $restaurant->image_url !== null ? trim($restaurant->image_url) : null;
 
-            $validationError = $this->firstValidationError([
-                $this->validateRequiredText($restaurant->name, 'name'),
-                $this->validateRequiredText($restaurant->description, 'description', 1000),
-                $this->validateRequiredText($restaurant->cuisine, 'cuisine'),
-                $this->validateRequiredText($restaurant->location, 'location'),
-                $this->validateRequiredText($restaurant->contact, 'contact'),
-                $this->validateUrl($restaurant->image_url, 'image_url', false),
-            ]);
+            $validationError = $this->validateRestaurantPayload($restaurant);
             if ($validationError) {
                 return $this->sendErrorResponse($validationError, 422);
             }
@@ -121,10 +129,7 @@ class RestaurantController extends Controller
             $freshRestaurant = $this->restaurantService->getById($id);
             return $this->sendSuccessResponse($freshRestaurant);
         } catch (\Exception $e) {
-            if ($e->getMessage() === 'Forbidden' || $e->getMessage() === 'No token provided') {
-                return $this->sendErrorResponse($e->getMessage() === 'Forbidden' ? 'Forbidden' : 'Unauthorized', $e->getMessage() === 'Forbidden' ? 403 : 401);
-            }
-            return $this->sendErrorResponse('Internal server error', 500);
+            return $this->handleAdminAuthException($e);
         }
     }
 
@@ -139,10 +144,7 @@ class RestaurantController extends Controller
             }
             return $this->sendSuccessResponse(['deleted' => true]);
         } catch (\Exception $e) {
-            if ($e->getMessage() === 'Forbidden' || $e->getMessage() === 'No token provided') {
-                return $this->sendErrorResponse($e->getMessage() === 'Forbidden' ? 'Forbidden' : 'Unauthorized', $e->getMessage() === 'Forbidden' ? 403 : 401);
-            }
-            return $this->sendErrorResponse('Internal server error', 500);
+            return $this->handleAdminAuthException($e);
         }
     }
 }

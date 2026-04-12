@@ -64,6 +64,47 @@ export function createUserModule(ctx) {
     }))
   }
 
+  async function registerUser() {
+    if (!authForm.name) throw new Error('Please add your full name before registering.')
+    if (authForm.password !== authForm.confirmPassword) throw new Error('Password confirmation does not match.')
+    if (!requireBackendForWrite('Registration')) return false
+
+    const response = await post('/register', {
+      name: authForm.name,
+      email: authForm.email,
+      password: authForm.password,
+      role: 'user',
+    })
+    const payload = await ctx.readSuccessfulJson(response, 'Registration failed.')
+    appState.currentUser = payload.user ?? null
+    appState.token = payload.token ?? null
+    setAuthToken(appState.token)
+    ctx.invalidateApiCache(['profile', 'list:/users', 'list:/reservations'])
+
+    setStatus('Your account is ready. You can now make reservations.', 'success')
+    await ctx.hydrateUsers()
+    await ctx.hydrateReservations()
+    navigate(appState.currentUser?.role === 'admin' ? 'admin' : 'reservations')
+    return true
+  }
+
+  async function loginUser() {
+    if (!requireBackendForWrite('Login')) return false
+
+    const response = await post('/login', { email: authForm.email, password: authForm.password })
+    const payload = await ctx.readSuccessfulJson(response, 'Login failed.')
+    appState.currentUser = payload.user ?? null
+    appState.token = payload.token ?? null
+    setAuthToken(appState.token)
+    ctx.invalidateApiCache(['profile', 'list:/users', 'list:/reservations'])
+
+    await ctx.hydrateUsers()
+    await ctx.hydrateReservations()
+    navigate(appState.currentUser?.role === 'admin' ? 'admin' : 'reservations')
+    setStatus(`Welcome back, ${appState.currentUser?.name || 'guest'}.`, 'success')
+    return true
+  }
+
   async function submitAuth() {
     if (!authForm.email || !authForm.password) {
       setStatus('Email and password are required.', 'warning')
@@ -72,42 +113,8 @@ export function createUserModule(ctx) {
     isLoading.value = true
 
     try {
-      if (authMode.value === 'register') {
-        if (!authForm.name) throw new Error('Please add your full name before registering.')
-        if (authForm.password !== authForm.confirmPassword) throw new Error('Password confirmation does not match.')
-        if (!requireBackendForWrite('Registration')) return
-
-        const response = await post('/register', {
-          name: authForm.name,
-          email: authForm.email,
-          password: authForm.password,
-          role: 'user',
-        })
-        const payload = await ctx.readSuccessfulJson(response, 'Registration failed.')
-        appState.currentUser = payload.user ?? null
-        appState.token = payload.token ?? null
-        setAuthToken(appState.token)
-        ctx.invalidateApiCache(['profile', 'list:/users', 'list:/reservations'])
-
-        setStatus('Your account is ready. You can now make reservations.', 'success')
-        await ctx.hydrateUsers()
-        await ctx.hydrateReservations()
-        navigate(appState.currentUser?.role === 'admin' ? 'admin' : 'reservations')
-      } else {
-        if (!requireBackendForWrite('Login')) return
-
-        const response = await post('/login', { email: authForm.email, password: authForm.password })
-        const payload = await ctx.readSuccessfulJson(response, 'Login failed.')
-        appState.currentUser = payload.user ?? null
-        appState.token = payload.token ?? null
-        setAuthToken(appState.token)
-        ctx.invalidateApiCache(['profile', 'list:/users', 'list:/reservations'])
-
-        await ctx.hydrateUsers()
-        await ctx.hydrateReservations()
-        navigate(appState.currentUser?.role === 'admin' ? 'admin' : 'reservations')
-        setStatus(`Welcome back, ${appState.currentUser?.name || 'guest'}.`, 'success')
-      }
+      const completed = authMode.value === 'register' ? await registerUser() : await loginUser()
+      if (!completed) return
       resetAuthForm()
     } catch (error) {
       setStatus(error.message || 'Authentication could not be completed.', 'error')
