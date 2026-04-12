@@ -1,5 +1,7 @@
 <script setup>
-defineProps({
+import { ref, watch } from 'vue'
+
+const props = defineProps({
   appState: { type: Object, required: true },
   featuredRestaurants: { type: Array, required: true },
   filteredRestaurants: { type: Array, required: true },
@@ -10,7 +12,20 @@ defineProps({
   locationOptions: { type: Array, required: true },
 })
 
-defineEmits(['navigate', 'select-restaurant', 'update-search-query', 'update-cuisine-filter', 'update-location-filter'])
+const emit = defineEmits(['navigate', 'select-restaurant', 'update-search-query', 'update-cuisine-filter', 'update-location-filter', 'submit-search'])
+
+const searchDraft = ref(props.searchQuery)
+
+watch(
+  () => props.searchQuery,
+  (value) => {
+    searchDraft.value = value
+  },
+)
+
+function submitSearch() {
+  emit('submit-search', searchDraft.value)
+}
 </script>
 
 <template>
@@ -60,21 +75,38 @@ defineEmits(['navigate', 'select-restaurant', 'update-search-query', 'update-cui
       <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.3em] text-stone-500">Discover restaurants</p>
-          <h2 class="mt-2 font-serif text-3xl text-stone-900">Search, filter, and compare venues</h2>
+          <h2 class="mt-2 font-serif text-3xl text-stone-900">Find a restaurant that fits your plans</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-stone-600">
+            Use the search box for names or keywords, then narrow the results by cuisine and location.
+          </p>
         </div>
         <div class="grid gap-3 md:grid-cols-3">
+          <form class="grid gap-2" @submit.prevent="submitSearch">
+            <label class="text-sm font-medium text-stone-700" for="restaurant-search">Search by name or keyword</label>
+            <div class="flex min-w-[220px] gap-2">
+              <input
+                id="restaurant-search"
+                v-model="searchDraft"
+                class="field-input"
+                type="search"
+                placeholder="Example: Ember, sushi, waterfront"
+              />
+              <button
+                type="submit"
+                class="rounded-[20px] bg-stone-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-stone-700"
+              >
+                Search
+              </button>
+            </div>
+          </form>
           <div class="grid gap-2">
-            <label class="text-sm font-medium text-stone-700" for="restaurant-search">Search restaurants</label>
-            <input id="restaurant-search" :value="searchQuery" class="field-input min-w-[220px]" type="search" placeholder="Search by name or keyword" @input="$emit('update-search-query', $event.target.value)" />
-          </div>
-          <div class="grid gap-2">
-            <label class="text-sm font-medium text-stone-700" for="cuisine-filter">Cuisine filter</label>
+            <label class="text-sm font-medium text-stone-700" for="cuisine-filter">Filter by cuisine</label>
             <select id="cuisine-filter" :value="cuisineFilter" class="field-input" @change="$emit('update-cuisine-filter', $event.target.value)">
               <option v-for="option in cuisineOptions" :key="option" :value="option">{{ option }}</option>
             </select>
           </div>
           <div class="grid gap-2">
-            <label class="text-sm font-medium text-stone-700" for="location-filter">Location filter</label>
+            <label class="text-sm font-medium text-stone-700" for="location-filter">Filter by location</label>
             <select id="location-filter" :value="locationFilter" class="field-input" @change="$emit('update-location-filter', $event.target.value)">
               <option v-for="option in locationOptions" :key="option" :value="option">{{ option }}</option>
             </select>

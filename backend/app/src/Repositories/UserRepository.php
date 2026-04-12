@@ -15,9 +15,6 @@ class UserRepository implements IUserRepository
         $this->db = Database::getConnection();
     }
 
-    /**
-     * @return User[]
-     */
     public function getAll(): array
     {
         $stmt = $this->db->query("SELECT * FROM users");

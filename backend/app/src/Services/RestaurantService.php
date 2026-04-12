@@ -15,9 +15,6 @@ class RestaurantService implements IRestaurantService
         $this->repository = new RestaurantRepository();
     }
 
-    /**
-     * @return Restaurant[]
-     */
     public function getAll(array $filters = [], int $page = 1, int $perPage = 10): array
     {
         return $this->repository->getAll($filters, $page, $perPage);

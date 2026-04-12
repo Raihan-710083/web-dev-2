@@ -1,15 +1,14 @@
-import '../src/assets/main.css';
+import '../src/assets/main.css'
 
-/** @type { import('@storybook/vue3-vite').Preview } */
 const preview = {
   parameters: {
+    layout: 'centered',
     controls: {
       matchers: {
-       color: /(background|color)$/i,
-       date: /Date$/i,
+        color: /(background|color)$/i,
       },
     },
   },
-};
+}
 
-export default preview;
+export default preview

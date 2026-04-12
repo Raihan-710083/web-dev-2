@@ -15,9 +15,6 @@ class UserService implements IUserService
         $this->repository = new UserRepository();
     }
 
-    /**
-     * @return User[]
-     */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -35,7 +32,6 @@ class UserService implements IUserService
 
     public function create(User $user): User
     {
-        // Hash password
         $user->password = password_hash($user->password, PASSWORD_DEFAULT);
         return $this->repository->create($user);
     }

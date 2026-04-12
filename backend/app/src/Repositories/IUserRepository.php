@@ -6,9 +6,6 @@ use App\Models\User;
 
 interface IUserRepository
 {
-    /**
-     * @return User[]
-     */
     public function getAll(): array;
 
     public function getById(int $id): ?User;

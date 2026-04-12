@@ -18,6 +18,31 @@ class UserController extends Controller
         $this->userService = new UserService();
     }
 
+    public function getAll()
+    {
+        try {
+            $this->requireAdmin();
+            [$page, $perPage] = $this->getPagination();
+            $users = $this->userService->getAll();
+            $total = count($users);
+            $offset = ($page - 1) * $perPage;
+            $rows = array_slice($users, $offset, $perPage);
+
+            return $this->sendPaginatedResponse(
+                array_map(fn (User $user) => $this->sanitizeUser($user), $rows),
+                $total,
+                $page,
+                $perPage
+            );
+        } catch (\Exception $e) {
+            if ($e->getMessage() === 'Forbidden' || $e->getMessage() === 'No token provided') {
+                return $this->sendErrorResponse($e->getMessage() === 'Forbidden' ? 'Forbidden' : 'Unauthorized', $e->getMessage() === 'Forbidden' ? 403 : 401);
+            }
+
+            return $this->sendErrorResponse('Internal server error', 500);
+        }
+    }
+
     public function register()
     {
         try {

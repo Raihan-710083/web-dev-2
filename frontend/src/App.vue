@@ -1,5 +1,5 @@
 <script setup>
-import { unref } from 'vue'
+import { onMounted, unref } from 'vue'
 import AppHeader from './components/layout/AppHeader.vue'
 import StatusBanner from './components/layout/StatusBanner.vue'
 import HomePage from './components/pages/HomePage.vue'
@@ -7,9 +7,13 @@ import RestaurantPage from './components/pages/RestaurantPage.vue'
 import ReservationsPage from './components/pages/ReservationsPage.vue'
 import AdminPage from './components/pages/AdminPage.vue'
 import AuthPage from './components/pages/AuthPage.vue'
-import { useRestaurantApp } from './composables/useRestaurantApp.js'
+import { useRestaurantApp } from './stores/useRestaurantApp.js'
 
 const app = useRestaurantApp()
+
+onMounted(() => {
+  app.initialize()
+})
 </script>
 
 <template>
@@ -23,7 +27,12 @@ const app = useRestaurantApp()
         @logout="app.logout"
       />
 
-      <StatusBanner :tone="unref(app.statusTone)" :message="unref(app.statusMessage)" :status-class="app.statusClass" />
+      <StatusBanner
+        :tone="unref(app.statusTone)"
+        :message="unref(app.statusMessage)"
+        :runtime-mode="unref(app.runtimeMode)"
+        :status-class="app.statusClass"
+      />
 
       <main class="flex-1">
         <HomePage
@@ -38,9 +47,10 @@ const app = useRestaurantApp()
           :location-options="unref(app.locationOptions)"
           @navigate="app.navigate"
           @select-restaurant="app.selectRestaurant"
-          @update-search-query="app.searchQuery = $event"
-          @update-cuisine-filter="app.cuisineFilter = $event"
-          @update-location-filter="app.locationFilter = $event"
+          @update-search-query="app.setSearchQuery"
+          @update-cuisine-filter="app.setCuisineFilter($event); app.applyRestaurantFilters()"
+          @update-location-filter="app.setLocationFilter($event); app.applyRestaurantFilters()"
+          @submit-search="app.submitRestaurantSearch"
         />
 
         <RestaurantPage
@@ -58,8 +68,14 @@ const app = useRestaurantApp()
           v-else-if="unref(app.currentView) === 'reservations'"
           :dashboard-stats="unref(app.dashboardStats)"
           :current-user-reservations="unref(app.currentUserReservations)"
+          :editing-reservation-id="unref(app.editingReservationId)"
+          :reservation-edit-form="app.reservationEditForm"
           :format-date-time="app.formatDateTime"
+          :get-reservation-timeslot-options="app.getReservationTimeslotOptions"
           @navigate="app.navigate"
+          @begin-reservation-edit="app.beginReservationEdit"
+          @cancel-reservation-edit="app.resetReservationEditForm"
+          @submit-reservation-edit="app.submitReservationEdit"
           @update-reservation-status="app.updateReservationStatus"
         />
 
@@ -70,12 +86,24 @@ const app = useRestaurantApp()
           :admin-editing-restaurant-id="unref(app.adminEditingRestaurantId)"
           :admin-restaurant-form="app.adminRestaurantForm"
           :admin-timeslot-form="app.adminTimeslotForm"
+          :admin-menu-form="app.adminMenuForm"
+          :admin-menu-item-form="app.adminMenuItemForm"
+          :admin-menu-options="unref(app.adminMenuOptions)"
           :format-date-time="app.formatDateTime"
           @reset-admin-restaurant-form="app.resetAdminRestaurantForm"
+          @cancel-admin-restaurant-edit="app.cancelAdminRestaurantEdit"
+          @reset-admin-timeslot-form="app.resetAdminTimeslotForm"
+          @reset-admin-menu-form="app.resetAdminMenuForm"
+          @reset-admin-menu-item-form="app.resetAdminMenuItemForm"
           @submit-restaurant-form="app.submitRestaurantForm"
           @begin-edit-restaurant="app.beginEditRestaurant"
+          @upload-restaurant-image="app.uploadRestaurantImage"
           @delete-restaurant="app.deleteRestaurant"
           @add-timeslot="app.addTimeslot"
+          @submit-menu-form="app.submitMenuForm"
+          @delete-menu="app.deleteMenu"
+          @submit-menu-item-form="app.submitMenuItemForm"
+          @delete-menu-item="app.deleteMenuItem"
           @update-reservation-status="app.updateReservationStatus"
         />
 
@@ -84,7 +112,7 @@ const app = useRestaurantApp()
           :auth-mode="unref(app.authMode)"
           :auth-form="app.authForm"
           :is-loading="unref(app.isLoading)"
-          @set-auth-mode="app.authMode = $event"
+          @set-auth-mode="app.setAuthMode"
           @submit-auth="app.submitAuth"
         />
       </main>

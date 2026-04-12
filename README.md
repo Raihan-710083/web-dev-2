@@ -1,50 +1,118 @@
+# Github
+
+- https://github.com/Raihan-710083/web-dev-2
+
+
 # TableTrail
 
-TableTrail is a full-stack restaurant reservation and menu management application built with a PHP API backend and a Vue 3 frontend. Guests can browse restaurants, inspect menus, and create reservations, while administrators can manage restaurants, timeslots, menus, and bookings from a protected dashboard.
+TableTrail is my Web Development 2 project. It is a full-stack restaurant reservation and menu management system.
 
-## Submission Overview
+The application allows:
 
-This README contains the main information needed to review and run the project:
+- visitors to browse restaurants and view menus
+- customers to register, log in, and manage reservations
+- administrators to manage restaurants, menus, menu items, timeslots, and reservations
 
-- how to start the dockerized backend
-- how to start the frontend
-- the frontend and backend folder locations
-- the demo login credentials for admin and customer accounts
-- the SQL database creation script location
-- the local URLs and ports used by the application
 
-Project folders:
+The project uses:
 
-- Frontend: `frontend/`
-- Backend: `backend/`
+- a Vue 3 frontend
+- a PHP backend
+- a MySQL database
+- a REST API with JSON responses
+- JWT authentication
 
-## Proposal
 
-### Authentic use case
+## Main Features
 
-Independent restaurants often need a lightweight platform for reservations and menu publishing without relying on a large marketplace. TableTrail focuses on that use case by combining public restaurant browsing with authenticated customer and administrator flows.
+### Customer Features
 
-### Scope beyond lecture material
+- register an account
+- log in securely
+- browse restaurants
+- search and filter restaurants
+- view restaurant details, menus, and available timeslots
+- create a reservation
+- view reservation history
+- edit or cancel a reservation
 
-This project extends the lecture examples with:
+### Administrator Features
 
-- a multi-entity REST API
-- a service and repository layer with interfaces
-- JWT authentication combined with PHP sessions
-- role-based authorization for administrator actions
-- a responsive Vue 3 frontend using reusable components
+- log in as administrator
+- create, edit, and delete restaurants
+- create and manage timeslots
+- create, delete, and manage menus
+- create, delete, and manage menus
+- create, and manage menu items
+- view and manage reservations
 
-## Quick Start
+## Technical Structure
 
-### Prerequisites
+### Frontend
 
-- Docker Desktop with Docker Compose
+The frontend is built with Vue 3 and includes:
+
+- single file components
+- reusable components
+- routing with Vue Router
+- state management with Pinia
+- API communication with Axios
+- responsive styling with Tailwind CSS
+
+### Backend
+
+The backend is built with PHP and includes:
+
+- MVC-style structure
+- routing
+- namespaces
+- Composer autoloading
+- REST API endpoints
+- JWT authentication and authorization
+
+### Database
+
+The project uses MySQL with tables such as:
+
+- users
+- restaurants
+- menus
+- menu_items
+- timeslots
+- reservations
+
+## Lecture Alignment
+
+This project was built to match the topics covered in the lectures.
+
+- Vue project setup
+- single file components
+- displaying data in templates
+- applications with multiple components
+- props and events
+- Storybook for isolated component work
+- routing with Vue Router
+- PHP and Composer
+- namespaces and autoloading
+- external dependencies
+- working with REST APIs in Vue
+- sending and receiving data with Axios
+- full CRUD UI in Vue
+- developing a REST API in PHP
+- GET, POST, PUT, and DELETE endpoints
+- JWT generation and validation in PHP
+- JWT authentication with Vue
+- state management with Pinia
+- Promise API with async/await and `Promise.allSettled`
+- a simple query-client style caching layer
+
+## Running The Project
+
+### Requirements
+
+- Docker Desktop
 - Node.js `^20.19.0` or `>=22.12.0`
 - npm
-
-### Docker Requirement
-
-The backend application is dockerized and should be started with Docker Compose. The backend is not intended to be graded through a local-only PHP/XAMPP setup.
 
 ### Backend
 
@@ -56,9 +124,9 @@ docker compose exec php composer install
 
 Backend services:
 
-- API: `http://localhost:8000`
-- phpMyAdmin: `http://localhost:8081`
-- MySQL host port: `3308`
+- API: `http://localhost`
+- phpMyAdmin: `http://localhost:8080`
+- MySQL port: `3306`
 - Database name: `tabletrail_backend_db`
 
 ### Frontend
@@ -73,100 +141,146 @@ Frontend URL:
 
 - App: `http://localhost:5173`
 
+## Demo Mode And Backend Mode
+
+The application can run in two different modes:
+
+### Backend mode
+
+`Backend mode` is the main version of the application and the version that should be used for grading.
+
+In this mode:
+
+- the frontend is connected to the PHP backend
+- data is loaded through the REST API
+- restaurants, menus, timeslots, users, and reservations come from the MySQL database
+- login and protected actions use the real backend authentication flow
+
+When the backend is running correctly, the top banner in the application should show `Backend mode`.
+
+### Demo mode
+
+`Demo mode` is a fallback mode. It exists so the frontend can still display restaurant content if the backend is unavailable.
+
+In this mode:
+
+- the frontend uses seeded demo restaurant data
+- it is mainly useful for development and backup display purposes
+- it is not the preferred mode for final grading
+
+Important:
+
+- core actions such as login, registration, reservation changes, and admin management are intended to be demonstrated in `Backend mode`
+- for submission and testing, `Backend mode` is the version that matters most
+
+### Storybook
+
+Storybook is included because it was discussed in the lectures and is used here for isolated component development.
+
+Run Storybook with:
+
+```bash
+cd frontend
+npm run storybook
+```
+
 ## Demo Accounts
 
 - Admin: `admin@tabletrail.demo` / `admin123`
 - Customer: `jamie@tabletrail.demo` / `welcome123`
 
-## Database Script
+## Database Files
 
-The SQL database creation script is included here:
+The schema files are located here:
 
 - `backend/schema.sql`
-
-The backend also contains a matching application schema copy at:
-
 - `backend/app/schema.sql`
+
+## How To Check The API
+
+After starting the backend, the API can be checked in the browser, Postman, or the terminal.
+
+### Public endpoints
+
+These should return JSON without logging in:
+
+- `GET http://localhost/restaurants`
+- `GET http://localhost/timeslots`
+- `GET http://localhost/menus`
+
+### Protected endpoints
+
+These require authentication:
+
+- `GET http://localhost/profile`
+- `GET http://localhost/reservations`
+- `GET http://localhost/users?page=1&per_page=10`
+
+If no valid login token is provided, protected endpoints should return an authorization error such as `401 Unauthorized`.
+
+### Login test with curl
+
+```bash
+curl -X POST http://localhost/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@tabletrail.demo","password":"admin123"}'
+```
+
+This should return JSON containing a `user` object and a `token`.
+
+### Protected request with JWT
+
+Replace `YOUR_TOKEN` with the token returned by `/login`:
+
+```bash
+curl http://localhost/profile \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
 
 ## Rubric Mapping
 
 ### CSS
 
-- Tailwind CSS is used as the CSS framework in `frontend/package.json` and `frontend/src/assets/main.css`.
-- Responsive layouts are implemented with breakpoint-based utility classes throughout the page components such as `frontend/src/App.vue`, `frontend/src/components/pages/HomePage.vue`, and `frontend/src/components/pages/RestaurantPage.vue`.
-- Transitions are used for interactive state changes in `frontend/src/App.vue` and across page-level buttons and cards.
-- The frontend keeps a consistent visual language with shared layout components such as `frontend/src/components/layout/AppHeader.vue` and `frontend/src/components/layout/StatusBanner.vue`.
+- Tailwind CSS is used for styling.
+- The application has a consistent visual style.
+- The layout is responsive for mobile, tablet, laptop, and desktop sizes.
 
-### Sessions
+### Frontend Component Architecture
 
-- The application now uses PHP sessions to store login information in addition to JWTs.
-- Sessions are started in `backend/app/public/index.php`.
-- Authenticated user data is stored and read through `$_SESSION` in `backend/app/src/Framework/Controller.php`.
-- The login, register, profile, and logout flows use session-backed authentication in `backend/app/src/Controllers/UserController.php`.
-- Cross-origin frontend API requests include credentials in `frontend/src/utils/api.js`, allowing the browser to send the session cookie to the backend.
+- The frontend is built with multiple Vue components.
+- Vue Router is used for navigation.
+- Pinia is used for central state management.
 
-### Security
+### Backend REST API
 
-- SQL injection is mitigated with prepared statements and bound parameters in repository classes such as `backend/app/src/Repositories/RestaurantRepository.php`, `backend/app/src/Repositories/ReservationRepository.php`, and `backend/app/src/Repositories/UserRepository.php`.
-- PDO emulated prepares are disabled in `backend/app/src/Utils/Database.php`.
-- Passwords are hashed with `password_hash` and checked with `password_verify` in `backend/app/src/Services/UserService.php` and `backend/app/src/Controllers/UserController.php`.
-- Protected routes use authentication and authorization checks in `backend/app/src/Framework/Controller.php`, `backend/app/src/Controllers/RestaurantController.php`, and `backend/app/src/Controllers/ReservationController.php`.
-- Server-side validation checks required fields, types, URL format, date format, time format, enum values, integer ranges, email format, and password length in `backend/app/src/Framework/Controller.php` and the CRUD controllers.
-- Browser output is protected against XSS by relying on Vue's escaped template interpolation and by avoiding unsafe rendering helpers such as `v-html` in the frontend component files.
+- The backend provides `GET`, `POST`, `PUT`, and `DELETE` endpoints.
+- Endpoints return JSON responses.
+- Pagination and filtering are implemented on important list endpoints.
 
-### MVC
+### Authentication
 
-- Routing is defined centrally in `backend/app/public/index.php`.
-- Controllers handle request parsing and HTTP responses in `backend/app/src/Controllers`.
-- Models represent application entities in `backend/app/src/Models`.
-- Business logic is separated into service classes in `backend/app/src/Services`.
-- Data access is encapsulated in repository classes in `backend/app/src/Repositories`.
-- Interfaces are used between layers, for example `backend/app/src/Services/IRestaurantService.php` and `backend/app/src/Repositories/IRestaurantRepository.php`.
-- CRUD operations are available for restaurants, menus, menu items, timeslots, reservations, and articles.
+- JWT is generated in the backend after login.
+- The JWT is sent with authenticated frontend requests.
+- Admin routes are protected with role-based authorization.
 
-### API
+### Backend Code Architecture
 
-- The backend exposes JSON API endpoints using `GET`, `POST`, `PUT`, and `DELETE` routes in `backend/app/public/index.php`.
-- Shared JSON response helpers are implemented in `backend/app/src/Framework/Controller.php`.
-- Pagination and filtering are implemented for list endpoints such as restaurants, reservations, and timeslots.
+- The backend follows an MVC-style structure.
+- Routing is centralized.
+- Composer, namespaces, autoloading, services, repositories, and models are used.
 
-### JavaScript
-
-- The frontend uses JavaScript through Vue 3 to update the page without full refreshes.
-- API communication is centralized in `frontend/src/utils/api.js`.
-- Application state and async actions are managed in `frontend/src/composables/useRestaurantApp.js`.
-- Login, registration, reservation creation, filtering, and administrator actions all update the interface dynamically after JSON API responses.
-
-### Legal / Accessibility
-
-- The document language is set in `frontend/index.html`.
-- Form fields in the authentication, search/filter, and reservation flows include labels, autocomplete hints, and required or constrained input states in `frontend/src/components/pages/AuthPage.vue`, `frontend/src/components/pages/HomePage.vue`, and `frontend/src/components/pages/RestaurantPage.vue`.
-- Images include alternative text in components such as `frontend/src/components/pages/HomePage.vue`, `frontend/src/components/pages/RestaurantPage.vue`, and `frontend/src/components/organisms/RestaurantCard/RestaurantCard.vue`.
-- Interactive controls already include ARIA labels where needed, for example the social links in `frontend/src/components/organisms/Footer/Footer.vue`.
-- The application only stores the minimum login data required for authentication, public registration always creates a normal customer account in `backend/app/src/Controllers/UserController.php`, an essential session cookie is used for signed-in users, no analytics or tracking cookies are included, and logout clears the authenticated session in `backend/app/src/Controllers/UserController.php` and `frontend/src/composables/useRestaurantApp.js`.
-
-## Suggested Verification
-
-Before submission, verify:
-
-- customer login and registration
-- session-backed authentication by logging in, refreshing, and opening `/profile`
-- admin-only access to restaurant, menu, menu item, and timeslot management
-- reservation creation and status updates
-- restaurant filtering and pagination
-- responsive layouts at mobile, tablet, laptop, and desktop sizes
 
 ## AI Disclosure
 
-AI tools were used as a development assistant for:
+AI tools were used as a limited development assistant during this project. They were mainly used for:
 
-- reviewing the rubric against the codebase
-- identifying missing session, validation, and documentation requirements
-- helping refactor small parts of the backend and frontend
+- comparing the codebase against the rubric and lecture topics
+- suggesting fixes for specific bugs, configuration problems, and small refactors
+- improving documentation and submission wording
 
-All generated suggestions were reviewed, integrated, and understood before being kept in the project.
+AI was not used as a replacement for building the whole project. The application structure, feature scope, and final code decisions were reviewed and adapted before being kept in the repository.
 
-## Additional Docs
+## Additional Documentation
 
 - [Backend README](./backend/README.md)
 - [Frontend README](./frontend/README.md)

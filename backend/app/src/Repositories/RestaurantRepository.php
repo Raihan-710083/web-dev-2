@@ -15,9 +15,6 @@ class RestaurantRepository implements IRestaurantRepository
         $this->db = Database::getConnection();
     }
 
-    /**
-     * @return Restaurant[]
-     */
     public function getAll(array $filters = [], int $page = 1, int $perPage = 10): array
     {
         $conditions = [];
@@ -34,8 +31,12 @@ class RestaurantRepository implements IRestaurantRepository
         }
 
         if (!empty($filters['search'])) {
-            $conditions[] = "(name LIKE :search OR description LIKE :search OR cuisine LIKE :search OR location LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
+            $conditions[] = "(name LIKE :search_name OR description LIKE :search_description OR cuisine LIKE :search_cuisine OR location LIKE :search_location)";
+            $searchValue = '%' . $filters['search'] . '%';
+            $params['search_name'] = $searchValue;
+            $params['search_description'] = $searchValue;
+            $params['search_cuisine'] = $searchValue;
+            $params['search_location'] = $searchValue;
         }
 
         $where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';
@@ -73,8 +74,12 @@ class RestaurantRepository implements IRestaurantRepository
         }
 
         if (!empty($filters['search'])) {
-            $conditions[] = "(name LIKE :search OR description LIKE :search OR cuisine LIKE :search OR location LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
+            $conditions[] = "(name LIKE :search_name OR description LIKE :search_description OR cuisine LIKE :search_cuisine OR location LIKE :search_location)";
+            $searchValue = '%' . $filters['search'] . '%';
+            $params['search_name'] = $searchValue;
+            $params['search_description'] = $searchValue;
+            $params['search_cuisine'] = $searchValue;
+            $params['search_location'] = $searchValue;
         }
 
         $where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';

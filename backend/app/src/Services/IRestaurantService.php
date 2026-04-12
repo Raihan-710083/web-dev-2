@@ -8,9 +8,6 @@ use App\Repositories\RestaurantRepository;
 
 interface IRestaurantService
 {
-    /**
-     * @return Restaurant[]
-     */
     public function getAll(array $filters = [], int $page = 1, int $perPage = 10): array;
 
     public function countAll(array $filters = []): int;

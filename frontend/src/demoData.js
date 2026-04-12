@@ -14,6 +14,17 @@ const customerSeedUser = {
   role: 'user',
 }
 
+function futureDate(daysAhead) {
+  const date = new Date()
+  date.setHours(0, 0, 0, 0)
+  date.setDate(date.getDate() + daysAhead)
+  return date.toISOString().slice(0, 10)
+}
+
+function futureDateTime(daysAhead, time) {
+  return `${futureDate(daysAhead)}T${time}`
+}
+
 export function createSeedState() {
   return {
     restaurants: [
@@ -51,9 +62,9 @@ export function createSeedState() {
           },
         ],
         timeslots: [
-          { id: 101, date: '2026-04-05', time: '18:00', availableSlots: 8 },
-          { id: 102, date: '2026-04-05', time: '20:15', availableSlots: 6 },
-          { id: 103, date: '2026-04-06', time: '19:00', availableSlots: 10 },
+          { id: 101, date: futureDate(1), time: '18:00', availableSlots: 8 },
+          { id: 102, date: futureDate(1), time: '20:15', availableSlots: 6 },
+          { id: 103, date: futureDate(2), time: '19:00', availableSlots: 10 },
         ],
       },
       {
@@ -90,9 +101,9 @@ export function createSeedState() {
           },
         ],
         timeslots: [
-          { id: 201, date: '2026-04-05', time: '17:30', availableSlots: 12 },
-          { id: 202, date: '2026-04-05', time: '19:45', availableSlots: 7 },
-          { id: 203, date: '2026-04-07', time: '18:30', availableSlots: 9 },
+          { id: 201, date: futureDate(1), time: '17:30', availableSlots: 12 },
+          { id: 202, date: futureDate(1), time: '19:45', availableSlots: 7 },
+          { id: 203, date: futureDate(3), time: '18:30', availableSlots: 9 },
         ],
       },
       {
@@ -129,9 +140,9 @@ export function createSeedState() {
           },
         ],
         timeslots: [
-          { id: 301, date: '2026-04-06', time: '18:15', availableSlots: 6 },
-          { id: 302, date: '2026-04-06', time: '20:30', availableSlots: 4 },
-          { id: 303, date: '2026-04-08', time: '19:00', availableSlots: 8 },
+          { id: 301, date: futureDate(2), time: '18:15', availableSlots: 6 },
+          { id: 302, date: futureDate(2), time: '20:30', availableSlots: 4 },
+          { id: 303, date: futureDate(4), time: '19:00', availableSlots: 8 },
         ],
       },
     ],
@@ -144,10 +155,10 @@ export function createSeedState() {
         restaurantName: 'Ember & Thyme',
         timeslotId: 102,
         guests: 2,
-        status: 'confirmed',
+       status: 'confirmed',
         notes: 'Window table if available.',
-        datetime: '2026-04-05T20:15',
-        createdAt: '2026-04-01T10:15:00.000Z',
+        datetime: futureDateTime(1, '20:15'),
+        createdAt: new Date().toISOString(),
       },
     ],
     users: [adminSeedUser, customerSeedUser],
