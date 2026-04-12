@@ -12,7 +12,7 @@ The application allows:
 - visitors to browse restaurants and view menus
 - customers to register, log in, and manage reservations
 - administrators to manage restaurants, menus, menu items, timeslots, and reservations
-
+- If admin clcik on eidt restaurnt button it takes admin to the section where admin can create new restaurant ( this was a bit confusing for admin thats why i mentioned it here)
 
 The project uses:
 
@@ -237,37 +237,6 @@ curl http://localhost/profile \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-## Rubric Mapping
-
-### CSS
-
-- Tailwind CSS is used for styling.
-- The application has a consistent visual style.
-- The layout is responsive for mobile, tablet, laptop, and desktop sizes.
-
-### Frontend Component Architecture
-
-- The frontend is built with multiple Vue components.
-- Vue Router is used for navigation.
-- Pinia is used for central state management.
-
-### Backend REST API
-
-- The backend provides `GET`, `POST`, `PUT`, and `DELETE` endpoints.
-- Endpoints return JSON responses.
-- Pagination and filtering are implemented on important list endpoints.
-
-### Authentication
-
-- JWT is generated in the backend after login.
-- The JWT is sent with authenticated frontend requests.
-- Admin routes are protected with role-based authorization.
-
-### Backend Code Architecture
-
-- The backend follows an MVC-style structure.
-- Routing is centralized.
-- Composer, namespaces, autoloading, services, repositories, and models are used.
 
 
 ## AI Disclosure
